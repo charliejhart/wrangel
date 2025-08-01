@@ -17,7 +17,6 @@
 
 ;; Declare variables that are defined in main wrangel file
 (defvar wrangel-todo-directory)
-(defvar wrangel-files)
 
 (defun wrangel--ensure-directory-exists (directory)
   "Ensure DIRECTORY exists, creating it if necessary."
@@ -28,9 +27,12 @@
   "Return non-nil if TEXT is not empty after trimming whitespace."
   (not (string-empty-p (string-trim text))))
 
-(defun wrangel--org-todo-formatter (text)
-  "Format TEXT as an org-mode TODO item."
-  (format "* %s\n" text))
+(defun wrangel--org-todo-formatter (text &optional category)
+  "Format TEXT as an org-mode TODO item with optional CATEGORY tag."
+  (let ((tags (if category
+                  (format " :ai:%s:" category)
+                ":ai:")))
+    (format "* TODO %s%s\n" text tags)))
 
 (defun wrangel--handle-response-failure (info error-context)
   "Handle failed response with INFO context and ERROR-CONTEXT string."
@@ -93,19 +95,6 @@ Returns the filename."
       (write-region (point-min) (point-max) file-path))
     filename))
 
-(defun wrangel--collect-todo-files (todos)
-  "Collect filenames that todos were written to and return as list."
-  (if (not todos)
-      '()
-    (let ((files '()))
-      (dolist (todo todos)
-        (let* ((category (plist-get todo :category))
-               (filename (cdr (assoc category wrangel-files))))
-          (when filename
-            (cl-pushnew filename files :test #'string=))
-          (unless filename
-            (cl-pushnew "inbox.org" files :test #'string=))))
-      (reverse files))))
 
 (defun wrangel--callback-no-save (response info extractor-type parser-fn)
   "Generic callback function to process LLM RESPONSE without saving to files.

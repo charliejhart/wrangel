@@ -12,15 +12,17 @@
 
 ;;; Code:
 
-(defconst wrangel-system-prompt
-  "You are an expert at extracting actionable todos from text and categorizing them.
+(defun wrangel--get-system-prompt ()
+  "Generate system prompt with .org filenames from wrangel-todo-directory."
+  (let ((categories-list (mapcar (lambda (file)
+                                   (file-name-sans-extension file))
+                                 (directory-files wrangel-todo-directory nil "\\.org$"))))
+    (format "You are an expert at extracting actionable todos from text and categorizing them.
 
 Extract all actionable todos from the provided text and format them as org-mode TODO items.
 
-For each todo, categorize it into one of these files:
-- inbox.org: General todos, tasks, reminders, and uncategorized items
-- journal.org: Daily reflections, thoughts, personal notes, diary-like entries
-- goals.org: Long-term objectives, aspirations, skill development, career goals
+For each todo, categorize it into one of these categories:
+%s
 
 Format your response as JSON with this structure:
 {
@@ -31,7 +33,7 @@ Format your response as JSON with this structure:
     },
     {
       \"text\": \"TODO Buy groceries for dinner\",
-      \"category\": \"inbox\"  
+      \"category\": \"other\"  
     }
   ]
 }
@@ -39,10 +41,17 @@ Format your response as JSON with this structure:
 Rules:
 - Each todo text must start with 'TODO '
 - Use proper org-mode formatting
-- If unsure about category, default to 'inbox'
+- If unsure about category, default to 'other'
 - Only extract genuine actionable items
 - Preserve important context in the todo text"
+            (mapconcat (lambda (cat) (format "- %s" cat)) categories-list "\n"))))
+
+(defvar wrangel-system-prompt nil
   "System prompt for the LLM to extract and categorize todos.")
+
+(defun wrangel--ensure-system-prompt ()
+  "Ensure system prompt is generated from current .org files in directory."
+  (setq wrangel-system-prompt (wrangel--get-system-prompt)))
 
 (defconst wrangel-ideas-system-prompt
   "You are an expert at extracting atomic ideas from text and creating zettelkasten-style atomic notes.

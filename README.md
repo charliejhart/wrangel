@@ -16,7 +16,7 @@ This package provides comprehensive functionality to extract todos, atomic ideas
 - **Digest Mode**: Combines todos, ideas, and TLDR into a single comprehensive entry
 - **Multiple Input Methods**: Extract from buffer, region, or direct text input
 - **Org-mode Integration**: Properly formatted org-mode entries and links
-- **Customizable**: Configurable system prompts, file mappings, and directories
+- **Customizable**: Configurable system prompts and directories
 
 ## Installation
 
@@ -106,15 +106,6 @@ If using `use-package` with a local path:
 (setq wrangel-digest-file "~/org/wrangel-digest.org")
 ```
 
-### File Mappings
-
-```elisp
-(setq wrangel-files
-      '(("inbox" . "inbox.org")
-        ("journal" . "journal.org") 
-        ("goals" . "goals.org")
-        ("work" . "work-todos.org")))  ; Add custom categories
-```
 
 ### System Prompts
 

@@ -22,13 +22,6 @@
   :type 'string
   :group 'wrangel)
 
-(defcustom wrangel-files
-  '(("inbox" . "inbox.org")
-    ("journal" . "journal.org") 
-    ("goals" . "goals.org"))
-  "Alist mapping category names to org file names."
-  :type '(alist :key-type string :value-type string)
-  :group 'wrangel)
 
 (defcustom wrangel-org-nodes-directory "~/org/zettel/"
   "Directory path where org-node files should be stored."
@@ -41,18 +34,14 @@
   :group 'wrangel)
 
 (defun wrangel--process-todos (todos)
-  "Process TODOS list and append to appropriate org files."
+  "Process TODOS list and append all to inbox.org with category tags."
   (dolist (todo todos)
     (let* ((text (plist-get todo :text))
-           (category (plist-get todo :category))
-           (filename (cdr (assoc category wrangel-files))))
-      (if filename
-          (progn
-            (wrangel--append-to-org-file-generic filename #'wrangel--org-todo-formatter text)
-            (message "Added todo to %s: %s" filename text))
-        (progn
-          (wrangel--append-to-org-file-generic "inbox.org" #'wrangel--org-todo-formatter text)
-          (message "Added todo to inbox.org (unknown category '%s'): %s" category text))))))
+           (category (plist-get todo :category)))
+      (wrangel--append-to-org-file-generic "inbox.org" 
+                                           (lambda (text) (wrangel--org-todo-formatter text category))
+                                           text)
+      (message "Added todo to inbox.org with tag %s: %s" category text))))
 
 (defun wrangel--create-org-node-for-idea (idea)
   "Create an org-node atomic note for a single IDEA and return the node ID."
@@ -100,6 +89,7 @@
 ;;;###autoload
 (defun wrangel-todo-from-text (text)
   "Extract todos from TEXT string using gptel.el."
+  (wrangel--ensure-system-prompt)
   (wrangel--extract-from-text-generic wrangel-system-prompt 
                                               (wrangel--create-no-save-callback 'todo #'wrangel--parse-todo-json-response) 
                                               text))
@@ -137,7 +127,7 @@
      ((eq step 'todos)
       (let ((todos (wrangel--parse-todo-json-response (or response ""))))
         (puthash 'todos todos results)
-        (puthash 'todo-files (wrangel--collect-todo-files todos) results))))
+        (puthash 'todo-files (if todos '("inbox.org") '()) results))))
     
     (setq wrangel--digest-results results)
     
@@ -224,6 +214,7 @@ with links to generated files."
         :callback (lambda (response info)
                     (wrangel--digest-callback response info 'ideas)))
       
+      (wrangel--ensure-system-prompt)
       (gptel-request text
         :system wrangel-system-prompt
         :callback (lambda (response info)
