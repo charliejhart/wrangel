@@ -36,10 +36,10 @@
           (system (plist-get args :system)))
       (when callback
         (cond
-         ;; Mock todo response - FIXED JSON format
+         ;; Mock todo response - TODO prefix will be added by formatter
          ((string-match-p "extract actionable todos" system)
           (funcall callback 
-                   "{\"todos\": [{\"text\": \"TODO Test extracted item\", \"category\": \"inbox\"}, {\"text\": \"TODO Another test item\", \"category\": \"goals\"}]}" 
+                   "{\"todos\":[{\"text\":\"Test extracted item\",\"category\":\"inbox\"},{\"text\":\"Another test item\",\"category\":\"goals\"}]}" 
                    nil))
          ;; Mock ideas response - FIXED JSON format with proper structure
          ((string-match-p "atomic ideas" system)
@@ -124,7 +124,7 @@
   (message "\n=== Testing File Operations ===")
   
   ;; Test org file creation
-  (let ((test-content "TODO Test file operation"))
+  (let ((test-content "Test file operation"))
     (wrangel--append-to-org-file-generic "test-file.org" #'wrangel--org-todo-formatter test-content)
     (let ((test-file-path (expand-file-name "test-file.org" test-org-dir)))
       (if (file-exists-p test-file-path)

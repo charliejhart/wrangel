@@ -47,7 +47,15 @@ If using `use-package` with a local path:
              wrangel-tldr-from-text
              wrangel-digest-from-buffer
              wrangel-digest-from-region
-             wrangel-digest-from-text))
+             wrangel-digest-from-text
+             wrangel-kindle-setup
+             wrangel-kindle-process
+             wrangel-kindle-process-recent
+             wrangel-kindle-process-today
+             wrangel-kindle-list
+             wrangel-kindle-reprocess
+             wrangel-kindle-show-download-urls
+             wrangel-kindle-test-download))
 ```
 
 ## Setup
@@ -73,6 +81,16 @@ If using `use-package` with a local path:
 - `M-x wrangel-digest-from-buffer` - Extract todos, ideas, and TLDR from entire buffer
 - `M-x wrangel-digest-from-region` - Extract todos, ideas, and TLDR from selected region
 - `M-x wrangel-digest-from-text` - Extract todos, ideas, and TLDR from input text
+
+#### Email Processing (Kindle Scribe)
+- `M-x wrangel-kindle-setup` - Set up Kindle Scribe email processing
+- `M-x wrangel-kindle-process` - Process unprocessed Kindle Scribe emails (with optional days filter)
+- `M-x wrangel-kindle-process-recent` - Process unprocessed Kindle emails from last 7 days
+- `M-x wrangel-kindle-process-today` - Process unprocessed Kindle emails from today
+- `M-x wrangel-kindle-list` - List unprocessed Kindle Scribe emails (prefix arg shows all)
+- `M-x wrangel-kindle-reprocess` - Reprocess already processed emails (with confirmation)
+- `M-x wrangel-kindle-show-download-urls` - Show download URLs found in emails
+- `M-x wrangel-kindle-test-download` - Test downloading and processing from a URL
 
 ### Example Workflows
 
@@ -120,6 +138,88 @@ Customize the LLM instructions for different extraction types:
 
 ;; Customize TLDR summaries
 (setq wrangel-tldr-system-prompt "Your custom TLDR prompt...")
+```
+
+### Kindle Scribe Email Processing
+
+Process emails from your Kindle Scribe automatically:
+
+#### Setup (One-time)
+```elisp
+;; Ensure notmuch is available
+(require 'notmuch)
+
+;; Set up Kindle email processing
+M-x wrangel-kindle-setup
+```
+
+This will:
+- Tag existing emails from `do-not-reply@kindle.com` with `kindle-scribe`
+- Provide instructions for automatic tagging of new emails
+
+#### Add to .notmuch-config for automatic tagging:
+```ini
+[hooks]
+post_new=notmuch tag +kindle-scribe -- from:do-not-reply@kindle.com
+```
+
+#### Process Emails
+```elisp
+;; Process all Kindle emails
+M-x wrangel-kindle-process
+
+;; Process recent emails only
+M-x wrangel-kindle-process-recent
+
+;; Process today's emails
+M-x wrangel-kindle-process-today
+
+;; List available emails
+M-x wrangel-kindle-list
+```
+
+**Processing Workflow:**
+1. **Email Analysis**: Searches both HTML and plain text parts for download links
+2. **URL Extraction**: Finds URLs associated with the configured link text
+3. **Content Download**: Downloads text content from found URLs using curl
+4. **Content Processing**: Processes downloaded content through wrangel digest pipeline
+5. **Fallback**: If download fails, processes email body content instead
+
+Each email is processed through the full wrangel digest pipeline:
+- **Todos** extracted and saved to `inbox.org` with category tags
+- **Ideas** converted to atomic notes in your zettel directory  
+- **TLDR** summaries created
+- **Digest entry** combining all extracted content
+
+**Processing Behavior:**
+- Successfully processed emails are tagged with `wrangel-processed`
+- By default, the `kindle-scribe` tag is removed after processing (configurable)
+- Only unprocessed emails are included in subsequent processing runs
+- Use `wrangel-kindle-reprocess` to reprocess already processed emails
+
+**Download Link Processing:**
+- Automatically searches for download links in emails using customizable link text
+- Downloads text files from found URLs and processes the downloaded content
+- Falls back to processing email body if no download link is found or download fails
+
+**Configuration:**
+```elisp
+;; Customize tagging behavior
+(setq wrangel-kindle-processed-tag "processed")           ; Tag for processed emails
+(setq wrangel-kindle-remove-tag-after-processing nil)     ; Keep original tag after processing
+
+;; Customize download link detection
+(setq wrangel-kindle-download-link-text "HERE IS THE TEXT") ; Link text to search for
+(setq wrangel-kindle-download-timeout 30)                   ; Download timeout in seconds
+```
+
+**Testing and Debugging:**
+```elisp
+;; Show download URLs found in emails
+M-x wrangel-kindle-show-download-urls
+
+;; Test downloading from a specific URL
+M-x wrangel-kindle-test-download
 ```
 
 ## Examples
