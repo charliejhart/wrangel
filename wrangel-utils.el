@@ -1,13 +1,20 @@
 ;;; wrangel-utils.el --- Utility functions for wrangel -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2025
+;; Copyright (C) 2025 Charlie
 
-;; Author: Charlie
+;; Author: Charlie <charlie@example.com>
+;; Maintainer: Charlie <charlie@example.com>
+;; Version: 1.0.0
+;; Package-Requires: ((emacs "27.1") (gptel "0.9.0"))
+;; Keywords: org, todo, llm, gptel, ai, zettelkasten
+;; Homepage: https://github.com/charlie/wrangel
 
 ;;; Commentary:
 
 ;; Utility functions used throughout the wrangel package for common operations
 ;; like text formatting, JSON parsing, file handling, and validation.
+;;
+;; This file is part of the wrangel package and should not be used standalone.
 
 ;;; Code:
 
@@ -15,7 +22,7 @@
 (require 'cl-lib)
 (require 'gptel)
 
-;; Declare variables that are defined in main wrangel file
+;; Forward declarations
 (defvar wrangel-todo-directory)
 
 (defun wrangel--ensure-directory-exists (directory)

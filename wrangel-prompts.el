@@ -1,14 +1,20 @@
 ;;; wrangel-prompts.el --- System prompts for wrangel -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2024
+;; Copyright (C) 2025 Charlie
 
-;; Author: Charlie
-;; Keywords: org, todo, llm, gptel
+;; Author: Charlie <charlie@example.com>
+;; Maintainer: Charlie <charlie@example.com>
 ;; Version: 1.0.0
+;; Package-Requires: ((emacs "27.1") (gptel "0.9.0"))
+;; Keywords: org, todo, llm, gptel, ai, zettelkasten
+;; Homepage: https://github.com/charlie/wrangel
 
 ;;; Commentary:
 
-;; This file contains the system prompts used by wrangel.el
+;; This file contains the system prompts used by wrangel.el for extracting
+;; todos, ideas, and creating TLDR summaries from text using LLMs.
+;;
+;; This file is part of the wrangel package and should not be used standalone.
 
 ;;; Code:
 
