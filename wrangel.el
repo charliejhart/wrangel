@@ -1,13 +1,13 @@
 ;;; wrangel.el --- Extract and categorize org todos using gptel.el -*- lexical-binding: t; -*-
 
-;; Copyright (C) 2025 Charlie
+;; Copyright (C) 2025 Charlie Hart
 
-;; Author: Charlie <charlie@example.com>
-;; Maintainer: Charlie <charlie@example.com>
+;; Author: Charlie Hart <312927342+charliejhart@users.noreply.github.com>
+;; Maintainer: Charlie Hart <312927342+charliejhart@users.noreply.github.com>
 ;; Version: 1.0.0
 ;; Package-Requires: ((emacs "27.1") (gptel "0.9.0"))
 ;; Keywords: org, todo, llm, gptel
-;; Homepage: https://github.com/charlie/wrangel
+;; Homepage: https://github.com/charliejhart/wrangel
 
 ;;; Commentary:
 
@@ -26,7 +26,7 @@
   :group 'org
   :prefix "wrangel-"
   :version "1.0.0"
-  :link '(url-link :tag "Homepage" "https://github.com/charlie/wrangel"))
+  :link '(url-link :tag "Homepage" "https://github.com/charliejhart/wrangel"))
 
 (defcustom wrangel-todo-directory "~/org/"
   "Directory path where todo org files should be stored."

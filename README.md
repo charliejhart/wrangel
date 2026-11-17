@@ -1,178 +1,56 @@
 # wrangel.el
 
-Transform any text into actionable todos, zettelkasten notes, and summaries using LLMs via gptel.el for Emacs org-mode.
+Turn any text into org-mode todos, atomic notes and a short summary, using an LLM
+through [gptel](https://github.com/karthink/gptel).
 
-## Overview
+wrangel is a small personal Emacs package (2025). All of its code is in wrangel.el.
 
-This package provides comprehensive functionality to extract todos, atomic ideas, and summaries from any text using Large Language Models through the gptel.el package. It creates properly formatted org-mode entries, zettelkasten-style atomic notes, and integrates with org-node for enhanced knowledge management.
+## What it does
 
-## Features
+`wrangel-digest-from-buffer`, `wrangel-digest-from-region` and
+`wrangel-digest-from-text` send the text to your gptel backend three times, in
+sequence:
 
-- **Smart TODO Extraction**: Uses LLM to identify actionable items from unstructured text
-- **Automatic Categorization**: Sorts todos into `inbox.org`, `journal.org`, or `goals.org`
-- **Atomic Ideas Extraction**: Creates zettelkasten-style atomic notes from text insights
-- **Org-node Integration**: Generates atomic notes as separate org-node files with proper IDs
-- **TLDR Summaries**: Creates concise summaries of text content
-- **Digest Mode**: Combines todos, ideas, and TLDR into a single comprehensive entry
-- **Multiple Input Methods**: Extract from buffer, region, or direct text input
-- **Org-mode Integration**: Properly formatted org-mode entries and links
-- **Customizable**: Configurable system prompts and directories
+1. **TLDR**: a plain-text summary.
+2. **Atomic notes**: self-contained ideas, returned as JSON. wrangel saves each
+   note as its own org file in `wrangel-org-nodes-directory`, named by its org-id.
+   Each note has ID, CREATED and CATEGORY properties, and FILETAGS when the model
+   gives tags. The digest links to each note by its ID.
+3. **Todos**: actionable items, returned as JSON. wrangel appends them to
+   `inbox.org` in `wrangel-todo-directory`. The model is asked to pick a category
+   from the names of the .org files already in that directory. The category
+   becomes a tag (`* TODO Call the client :ai:work:`).
 
-## Installation
+wrangel then appends a digest entry to `wrangel-digest-file`. The entry holds a
+timestamp, the TLDR, the original text, links to the new notes, and how many
+todos went to inbox.org.
 
-### Requirements
+`wrangel-todo-from-text`, `wrangel-ideas-from-text` and `wrangel-tldr-from-text`
+each run one step and show the result in the echo area. They write no files.
 
-- Emacs 27.1 or later
-- [gptel.el](https://github.com/karthink/gptel) 0.6.0 or later
+## Install
 
-### Manual Installation
-
-1. Clone or download this repository
-2. Add to your Emacs configuration:
-
-```elisp
-(add-to-list 'load-path "/path/to/wrangel")
-(require 'wrangel)
-```
-
-### Package Manager Installation
-
-If using `use-package` with a local path:
+Requires Emacs 27.1+ and gptel 0.9.0+, configured with a backend.
 
 ```elisp
 (use-package wrangel
   :load-path "/path/to/wrangel"
-  :commands (wrangel-todo-from-text
-             wrangel-ideas-from-text
-             wrangel-tldr-from-text
-             wrangel-digest-from-buffer
+  :commands (wrangel-digest-from-buffer
              wrangel-digest-from-region
              wrangel-digest-from-text))
 ```
 
-## Setup
-
-1. Configure gptel.el with your preferred LLM backend
-2. Ensure your org files directory is accessible
-3. Optionally customize the system prompt and file mappings
-
-## Usage
-
-### Commands
-
-#### TODO Extraction
-- `M-x wrangel-todo-from-text` - Extract todos from input text
-
-#### Ideas Extraction
-- `M-x wrangel-ideas-from-text` - Extract atomic ideas from input text
-
-#### TLDR Summaries
-- `M-x wrangel-tldr-from-text` - Create TLDR summary from input text
-
-#### Digest Mode (All-in-One)
-- `M-x wrangel-digest-from-buffer` - Extract todos, ideas, and TLDR from entire buffer
-- `M-x wrangel-digest-from-region` - Extract todos, ideas, and TLDR from selected region
-- `M-x wrangel-digest-from-text` - Extract todos, ideas, and TLDR from input text
-
-### Example Workflows
-
-#### Basic TODO Extraction
-1. Select text with notes, meeting minutes, or brainstorming content
-2. Run `M-x wrangel-todo-from-text` and paste or type the text
-3. Watch as actionable todos are automatically extracted and filed
-
-#### Comprehensive Digest Processing
-1. Open a document with rich content (meeting notes, research, articles)
-2. Run `M-x wrangel-digest-from-buffer`
-3. Get todos filed in appropriate org files, atomic notes as separate org-node files, and a comprehensive digest entry linking everything together
-
-#### Knowledge Management with Ideas
-1. Read an interesting article or paper
-2. Run `M-x wrangel-ideas-from-text` and paste the content
-3. Individual atomic notes are created as separate org-node files in your zettelkasten directory
-
-## Customization
-
-### Directory Configuration
+## Settings
 
 ```elisp
-;; Main org files directory
-(setq wrangel-todo-directory "~/org/")
-
-;; Org-node atomic notes directory  
-(setq wrangel-org-nodes-directory "~/org/zettel/")
-
-;; Digest entries file
+(setq wrangel-todo-directory "~/org/")              ; directory of inbox.org
+(setq wrangel-org-nodes-directory "~/org/zettel/")  ; one file per note
 (setq wrangel-digest-file "~/org/wrangel-digest.org")
 ```
 
+The prompts are in wrangel.el (`wrangel--todo-system-prompt`,
+`wrangel-ideas-system-prompt`, `wrangel-tldr-system-prompt`).
 
-### System Prompts
+## Licence
 
-Customize the LLM instructions for different extraction types:
-
-```elisp
-;; Customize TODO extraction
-(setq wrangel-system-prompt "Your custom todo extraction prompt...")
-
-;; Customize atomic ideas extraction
-(setq wrangel-ideas-system-prompt "Your custom ideas extraction prompt...")
-
-;; Customize TLDR summaries
-(setq wrangel-tldr-system-prompt "Your custom TLDR prompt...")
-```
-
-## Examples
-
-### TODO Extraction Example
-
-Input text:
-```
-Meeting notes from today:
-- Need to update documentation
-- Should call the client about the proposal
-- Want to learn more about machine learning
-- Fix the bug in user login
-```
-
-Output todos:
-- `inbox.org`: `* TODO Need to update documentation`
-- `inbox.org`: `* TODO Should call the client about the proposal`  
-- `goals.org`: `* TODO Want to learn more about machine learning`
-- `inbox.org`: `* TODO Fix the bug in user login`
-
-### Ideas Extraction Example
-
-Input text with insights about functional programming creates individual org-node files like:
-
-`~/org/zettel/12345-immutability-reduces-debugging.org`:
-```org
-* Immutability Reduces Debugging Complexity in Functional Programming
-:PROPERTIES:
-:ID: 12345-abcd-efgh-ijkl
-:CREATED: 2024-01-15 14:30
-:CATEGORY: programming
-:FILETAGS: functional-programming immutability debugging
-:END:
-
-Functional programming's emphasis on immutability significantly reduces debugging complexity...
-```
-
-### Digest Mode Example
-
-Running `wrangel-digest-from-buffer` creates:
-1. Individual todos in appropriate org files
-2. Atomic notes as separate org-node files  
-3. A comprehensive digest entry in `wrangel-digest.org` with:
-   - TLDR summary
-   - Links to all generated atomic notes
-   - Links to todo files
-   - Original content for reference
-
-## License
-
-GPL-3.0 or later
-
-## Contributing
-
-Issues and pull requests welcome!
+GPL-3.0 or later. See LICENSE.
